@@ -1,0 +1,129 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2019-08-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "name": {
+            "type": "String"
+        },
+        "resourceLocation": {
+            "type": "String"
+        },
+        "mappedLocation": {
+            "type": "String"
+        },
+        "resourceGroupLocation": {
+            "type": "String"
+        },
+        "classicAccountId": {
+            "defaultValue": "",
+            "type": "String"
+        },
+        "tags": {
+            "defaultValue": {},
+            "type": "Object"
+        },
+        "publicNetworkAccess": {
+            "defaultValue": "Enabled",
+            "type": "String"
+        },
+        "resourceGroupName": {
+            "type": "String"
+        },
+        "managedIdentityName": {
+            "type": "String"
+        },
+        "managedIdentityType": {
+            "type": "String"
+        },
+        "storageAccountName": {
+            "type": "String"
+        },
+        "storageAccountId": {
+            "type": "String"
+        },
+        "managedIdentityId": {
+            "type": "String"
+        },
+        "storageAccountSku": {
+            "type": "String"
+        },
+        "storageAccountTier": {
+            "type": "String"
+        },
+        "storageAccountTags": {
+            "defaultValue": {},
+            "type": "Object"
+        }
+    },
+    "variables": {
+        "storageContributorId": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Authorization/roleDefinitions/', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
+        "storageRoleAssignmentName": "[guid(subscription().subscriptionId, resourceGroup().name, parameters('storageAccountName'), parameters('managedIdentityName'))]"
+    },
+    "resources": [
+        {
+            "type": "Microsoft.Storage/storageAccounts",
+            "apiVersion": "2021-02-01",
+            "name": "[parameters('storageAccountName')]",
+            "location": "[parameters('mappedLocation')]",
+            "tags": "[parameters('storageAccountTags')]",
+            "sku": {
+                "name": "[parameters('storageAccountSku')]"
+            },
+            "kind": "[parameters('storageAccountTier')]",
+            "properties": {
+                "minimumTlsVersion": "TLS1_2",
+                "allowSharedKeyAccess": true
+            }
+        },
+        {
+            "type": "Microsoft.Storage/storageAccounts/blobServices",
+            "apiVersion": "2021-02-01",
+            "name": "[concat(parameters('storageAccountName'), '/default')]",
+            "dependsOn": [
+                "[parameters('storageAccountName')]"
+            ],
+            "properties": {
+                "cors": {
+                    "corsRules": [
+                        {
+                            "allowedOrigins": [
+                                "https://*.videoindexer.ai"
+                            ],
+                            "allowedMethods": [
+                                "GET",
+                                "OPTIONS"
+                            ],
+                            "exposedHeaders": [
+                                "*"
+                            ],
+                            "allowedHeaders": [
+                                "*"
+                            ],
+                            "maxAgeInSeconds": 200
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "type": "Microsoft.VideoIndexer/accounts",
+            "apiVersion": "2024-06-01-preview",
+            "name": "[parameters('name')]",
+            "location": "[parameters('resourceLocation')]",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+            ],
+            "tags": "[parameters('tags')]",
+            "identity": {
+                "type": "SystemAssigned"
+            },
+            "properties": {
+                "accountId": "[parameters('classicAccountId')]",
+                "storageServices": {
+                    "resourceId": "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+                },
+                "publicNetworkAccess": "[parameters('publicNetworkAccess')]"
+            }
+        }
+    ]
+}

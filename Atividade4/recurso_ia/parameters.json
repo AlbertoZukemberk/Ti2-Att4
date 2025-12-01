@@ -1,0 +1,54 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "name": {
+            "value": "analizadorT204"
+        },
+        "resourceLocation": {
+            "value": "eastus2"
+        },
+        "mappedLocation": {
+            "value": "eastus2"
+        },
+        "resourceGroupLocation": {
+            "value": "canadacentral"
+        },
+        "classicAccountId": {
+            "value": ""
+        },
+        "tags": {
+            "value": {}
+        },
+        "publicNetworkAccess": {
+            "value": "Enabled"
+        },
+        "resourceGroupName": {
+            "value": "Atividade04_group"
+        },
+        "managedIdentityName": {
+            "value": ""
+        },
+        "managedIdentityType": {
+            "value": "SystemAssigned"
+        },
+        "storageAccountName": {
+            "value": "att4"
+        },
+        "storageAccountId": {
+            "value": ""
+        },
+        "managedIdentityId": {
+            "value": ""
+        },
+        "storageAccountSku": {
+            "value": "Standard_LRS"
+        },
+        "storageAccountTier": {
+            "value": "Storage"
+        },
+        "storageAccountTags": {
+            "value": {}
+        }
+    }
+}
